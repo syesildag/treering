@@ -55,3 +55,7 @@ These are built but have never been run for real, because they need a password, 
 | `packaging` | Icon, app information, build script |
 
 The plan with all tasks is in `PLAN.md`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
