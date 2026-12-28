@@ -83,6 +83,18 @@ import Testing
         #expect(throws: FileTree.FileError.damaged) { try FileTree.load(from: s.at("bad")) }
     }
 
+    /// An administrator scan is written by root and read by the user.
+    @Test func savedScanBelongsToTheUser() throws {
+        #expect(FileTree.newOwner(writer: 0, folderOwner: 501) == 501)
+        #expect(FileTree.newOwner(writer: 0, folderOwner: 0) == nil)
+        #expect(FileTree.newOwner(writer: 501, folderOwner: 0) == nil)
+        let s = Sandbox(); s.file("a/x", 100)
+        try s.scan().save(to: s.at("scan"))
+        var i = stat(); #expect(stat(s.at("scan"), &i) == 0)
+        #expect(i.st_mode & 0o777 == 0o600); #expect(i.st_uid == getuid())
+        #expect(throws: FileTree.FileError.cannotWrite(EEXIST)) { try s.scan().save(to: s.at("scan")) }
+    }
+
     @Test func commandLineTool() {
         let s = Sandbox(); s.file("a/x", 100)
         #expect(ScanTool.main([s.at("a"), "--top", "-1"]) == 0)

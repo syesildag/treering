@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds dist/TreeRing.app (Apple silicon and Intel) and dist/TreeRing-1.0.dmg.
+# Builds dist/TreeRing.app (Apple silicon and Intel) and dist/TreeRing-1.0.1.dmg.
 set -euo pipefail
 cd "${0:A:h}/.."
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
@@ -22,7 +22,7 @@ plutil -insert TreeRingHelperSHA256 -string "$(shasum -a 256 < "$app/Contents/He
 codesign --force --options runtime --sign - "$app"
 codesign --verify --deep --strict "$app"
 ln -s /Applications "$work/stage/Applications"
-mkdir -p dist; rm -rf dist/TreeRing.app dist/TreeRing-1.0.dmg
-hdiutil create -quiet -volname TreeRing -srcfolder "$work/stage" -fs HFS+ -format UDZO dist/TreeRing-1.0.dmg
+mkdir -p dist; rm -rf dist/TreeRing.app dist/TreeRing-1.0.1.dmg
+hdiutil create -quiet -volname TreeRing -srcfolder "$work/stage" -fs HFS+ -format UDZO dist/TreeRing-1.0.1.dmg
 ditto "$app" dist/TreeRing.app
-echo "built dist/TreeRing-1.0.dmg ($(du -h dist/TreeRing-1.0.dmg | cut -f1))"
+echo "built dist/TreeRing-1.0.1.dmg ($(du -h dist/TreeRing-1.0.1.dmg | cut -f1))"

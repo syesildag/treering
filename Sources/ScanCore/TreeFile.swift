@@ -14,13 +14,24 @@ extension FileTree {
         put(Array(rootPath.utf8)); put(names); put(nameOffset); put(nameLength); put(parents)
         put(firstChild); put(childCount); put(ownSize); put(flagStore.map(\.rawValue))
         put(links.map(\.node)); put(links.map(\.kind.rawValue)); put(links.map(\.device)); put(links.map(\.id))
+        let parent = (path as NSString).deletingLastPathComponent
+        let folder = open(parent.isEmpty ? "." : parent, O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+        guard folder >= 0 else { throw FileError.cannotWrite(errno) }
+        defer { close(folder) }
         // The helper may run as root: never follow a link or reuse a file somebody else put there.
-        let fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o644)
+        let fd = openat(folder, (path as NSString).lastPathComponent, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
         guard fd >= 0 else { throw FileError.cannotWrite(errno) }
         let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        // Only the owner may read the list of files. When root writes it, that must be the user who asked for the scan.
+        var s = stat()
+        guard fstat(folder, &s) == 0 else { throw FileError.cannotWrite(errno) }
+        if let owner = Self.newOwner(writer: geteuid(), folderOwner: s.st_uid), fchown(fd, owner, s.st_gid) != 0 { throw FileError.cannotWrite(errno) }
         try handle.write(contentsOf: data)
         try handle.close()
     }
+
+    /// Who should get a file written by `writer`, or nil when it can stay as it is.
+    static func newOwner(writer: uid_t, folderOwner: uid_t) -> uid_t? { writer == 0 && folderOwner != 0 ? folderOwner : nil }
 
     public static func load(from path: String) throws -> FileTree {
         let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe)

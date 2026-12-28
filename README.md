@@ -7,7 +7,7 @@ Needs macOS 13 or later. Runs on Apple silicon and Intel. English only.
 
 ## Install
 
-1. Download `TreeRing-1.0.dmg` from the Releases page, open it and drag TreeRing to Applications.
+1. Download `TreeRing-1.0.1.dmg` from the Releases page, open it and drag TreeRing to Applications.
 2. Open it. On another Mac, macOS will block it the first time, because the app has no Apple developer signature: go to System Settings > Privacy & Security and click **Open Anyway**.
 3. For complete results, turn on Full Disk Access for TreeRing (its Settings window shows how), then open the app again.
 
@@ -33,9 +33,9 @@ Deleted files are **gone for good** unless you turn on "Move to Trash" in Settin
 
 ## Not tested
 
-These are built but have never been run for real, because they need a password, a permission or other hardware:
+These are built but not confirmed to work, because they need a password, a permission or other hardware:
 
-- Scan as administrator, with the password window
+- Scan as administrator: it failed in 1.0. The cause is fixed in 1.0.1, but a complete scan is not confirmed yet
 - Deleting snapshots and freeing reclaimable space
 - A complete startup disk scan with Full Disk Access
 - Network disks, a real Intel Mac (the Intel version does start under Rosetta), and macOS versions older than the one it was built on
@@ -45,7 +45,7 @@ These are built but have never been run for real, because they need a password, 
 
     swift test                             # all tests; makes small temporary disk images
     TREERING_HEAVY=1 swift test -c release -Xswiftc -enable-testing --filter HeavyTests
-    packaging/build.sh                     # makes dist/TreeRing.app and dist/TreeRing-1.0.dmg
+    packaging/build.sh                     # makes dist/TreeRing.app and dist/TreeRing-1.0.1.dmg
 
 | Folder | Content |
 |---|---|
