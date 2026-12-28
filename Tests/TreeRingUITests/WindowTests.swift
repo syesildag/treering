@@ -10,7 +10,14 @@ import Testing
     let window = view.window
     window?.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
     view.layoutSubtreeIfNeeded()
-    let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+    // Always as sharp as a Retina screen, whatever screen is attached.
+    func bitmap() -> NSBitmapImageRep {
+        let r = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width) * 2, pixelsHigh: Int(view.bounds.height) * 2, bitsPerSample: 8,
+                                 samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+        r.size = view.bounds.size
+        return r
+    }
+    let rep = bitmap(), flat = bitmap()
     view.effectiveAppearance.performAsCurrentDrawingAppearance {
         let c = NSGraphicsContext(bitmapImageRep: rep)!
         NSGraphicsContext.saveGraphicsState(); NSGraphicsContext.current = c
@@ -19,11 +26,10 @@ import Testing
         view.cacheDisplay(in: view.bounds, to: rep)
     }
     // The snapshot has no window background, so put one behind it.
-    let image = NSImage(size: view.bounds.size, flipped: false) { r in
-        NSAppearance(named: dark ? .darkAqua : .aqua)!.performAsCurrentDrawingAppearance { NSColor.windowBackgroundColor.setFill(); r.fill() }
-        rep.draw(in: r); return true
-    }
-    let flat = NSBitmapImageRep(data: image.tiffRepresentation!)!
+    NSGraphicsContext.saveGraphicsState(); NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: flat)
+    NSAppearance(named: dark ? .darkAqua : .aqua)!.performAsCurrentDrawingAppearance { NSColor.windowBackgroundColor.setFill(); view.bounds.fill() }
+    rep.draw(in: view.bounds)
+    NSGraphicsContext.restoreGraphicsState()
     try! flat.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: dir + "/" + name + ".png"))
 }
 

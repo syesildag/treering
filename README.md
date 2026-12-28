@@ -3,6 +3,17 @@
 TreeRing shows what fills a Mac disk as a ring map, and helps you delete what you no longer need.
 It does the same job as DaisyDisk, but it is an original app: its own name, icon, colours, layout, wording and code.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/map-dark.png">
+  <img src="docs/map.png" alt="TreeRing showing a 386 GB disk: a list of folders on the left and a ring map on the right">
+</picture>
+
+| Pick a disk or folder | Five seconds to change your mind |
+|---|---|
+| <img src="docs/home.png" alt="List of three disks with gauges showing how full they are"> | <img src="docs/countdown.png" alt="Three collected items fade in the map while the tray counts down before deleting"> |
+
+The files in these pictures are invented.
+
 Needs macOS 13 or later. Runs on Apple silicon and Intel. English only.
 
 ## Install
@@ -45,6 +56,7 @@ These are built but not confirmed to work, because they need a password, a permi
 
     swift test                             # all tests; makes small temporary disk images
     TREERING_HEAVY=1 swift test -c release -Xswiftc -enable-testing --filter HeavyTests
+    TREERING_SHOTS=docs TREERING_DEMO=1 swift test --filter DemoTests    # makes the pictures above again
     packaging/build.sh                     # makes dist/TreeRing.app and dist/TreeRing-1.0.1.dmg
 
 | Folder | Content |
